@@ -1,0 +1,25 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: events-rabbitmq-lab6
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  events-bus:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: events-bus-lab6
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    ports:
+      - "8096:8096"
+    volumes:
+      - ./configs/secure_data.json:/etc/events_bus/secure_data.json:ro

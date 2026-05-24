@@ -1,0 +1,75 @@
+components_manager:
+    task_processors:
+        main-task-processor:
+            worker_threads: 4
+        fs-task-processor:
+            worker_threads: 1
+
+    default_task_processor: main-task-processor
+
+    components:
+        events-rabbit:
+            secdist_alias: events-rabbit
+            min_pool_size: 2
+            max_pool_size: 8
+            max_in_flight_requests: 5
+            use_secure_connection: false
+
+        events-rabbit-setup:
+            rabbit_name: events-rabbit
+
+        events-publisher:
+            rabbit_name: events-rabbit
+
+        consumer-notifications:
+            rabbit_name: events-rabbit
+            queue: events.notifications
+            prefetch_count: 10
+
+        consumer-read-model:
+            rabbit_name: events-rabbit
+            queue: events.read-model
+            prefetch_count: 10
+
+        handler-publish:
+            path: /publish
+            method: POST
+            task_processor: main-task-processor
+
+        handler-read-model:
+            path: /read-model/events
+            method: GET
+            task_processor: main-task-processor
+
+        handler-notifications:
+            path: /notifications/log
+            method: GET
+            task_processor: main-task-processor
+
+        secdist: {}
+
+        default-secdist-provider:
+            config: /etc/events_bus/secure_data.json
+            missing-ok: true
+            environment-secrets-key: SECDIST_CONFIG
+
+        server:
+            listener:
+                port: 8096
+                task_processor: main-task-processor
+
+        logging:
+            fs-task-processor: fs-task-processor
+            loggers:
+                default:
+                    file_path: '@stderr'
+                    level: info
+                    overflow_behavior: discard
+
+        dynamic-config:
+            defaults: {}
+
+        dns-client:
+            fs-task-processor: fs-task-processor
+
+        testsuite-support:
